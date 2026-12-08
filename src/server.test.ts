@@ -51,6 +51,7 @@ describe('custody MCP server', () => {
       'proposeIntent',
       'proposeXrplIntent',
       'rejectIntent',
+      'releaseQuarantinedTransfers',
       'signBatchSigner',
       'waitForIntent',
     ])

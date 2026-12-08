@@ -88,7 +88,7 @@ const proposeChecked = async (custody: CustodyClient, domainId: string, request:
 }
 
 /** Adds the status of an Intent just proposed. From here the Intent exists: an error would make the model propose it again. */
-const withStatus = async (custody: CustodyClient, proposed: { domainId: string; intentId: string }) => {
+export const withStatus = async (custody: CustodyClient, proposed: { domainId: string; intentId: string }) => {
   try {
     const intent = await custody.intents.get(proposed)
     return { intentId: proposed.intentId, status: intent.data.state.status }
@@ -190,12 +190,13 @@ export const createProposeTools = (defineCustodyTool: DefineCustodyTool) => ({
         success,
         errors = [],
         estimate,
+        quarantineHint,
       } = await custody.xrpl.dryRunIntent(xrplParams(input), {
         domainId,
         ledgerId: input.ledgerId,
         description: input.description,
       })
-      return { success, errors, estimate }
+      return { success, errors, estimate, ...(quarantineHint === undefined ? {} : { quarantineHint }) }
     },
   }),
 
