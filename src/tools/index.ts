@@ -8,6 +8,7 @@ import { createCustodyToolFactory } from './define'
 import { createIntentTools } from './intents'
 import { createProposeTools } from './propose'
 import { createReferenceTools } from './reference'
+import { createReleaseTools } from './release'
 import { createServerInfoTools } from './server-info'
 import { createTransactionTools } from './transactions'
 
@@ -35,6 +36,7 @@ export const createTools = (env: Record<string, string | undefined>, connect: Co
     createIntentTools(defineCustodyTool),
     createProposeTools(defineCustodyTool),
     createBatchTools(defineCustodyTool),
+    createReleaseTools(defineCustodyTool),
     createApproveTools(defineCustodyTool),
     createTransactionTools(defineCustodyTool),
     createReferenceTools(defineCustodyTool),

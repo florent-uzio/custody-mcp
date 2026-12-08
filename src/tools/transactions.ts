@@ -12,13 +12,22 @@ export const createTransactionTools = (defineCustodyTool: DefineCustodyTool) => 
     paged: true,
     input: {
       accountId: z.string().optional().describe('Id of a Custody account, to list only its transfers.'),
+      quarantined: z
+        .boolean()
+        .optional()
+        .describe('true: only Quarantined transfers (see releaseQuarantinedTransfers); false: only the others.'),
     },
     run: async args => {
       const { domainId } = args
-      const { accountId } = args.input
+      const { accountId, quarantined } = args.input
+      // `quarantined`, not `quarantineStatus`: some Custody versions answer the latter with a 500.
       const page = await args.custody.transactions.transfers(
         { domainId },
-        { ...args.pageQuery, ...(accountId === undefined ? {} : { accountId }) },
+        {
+          ...args.pageQuery,
+          ...(accountId === undefined ? {} : { accountId }),
+          ...(quarantined === undefined ? {} : { quarantined }),
+        },
       )
       return {
         transfers: page.items.map(item => ({

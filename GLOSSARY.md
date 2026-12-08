@@ -40,6 +40,14 @@ _Avoid_: Open request, todo
 A URL to the XRPL explorer page for a transaction or address on one of a Custody instance's XRPL ledgers.
 _Avoid_: Network URL, explorer URL
 
+**Quarantined transfer**:
+An incoming transfer Custody holds back: its amount is on the ledger but cannot be spent until it is released.
+_Avoid_: Frozen, held, blocked transfer
+
+**Release**:
+Proposing that Quarantined transfers become spendable, which skips Custody's compliance review.
+_Avoid_: Unquarantine, unlock, unfreeze
+
 **Dry run**:
 Custody's evaluation of an Intent without proposing it, used to catch errors before a Propose.
 _Avoid_: Simulation, validation, preview

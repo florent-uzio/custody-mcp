@@ -231,6 +231,23 @@ describe('dryRunXrplIntent', () => {
     expect(proposeIntent).not.toHaveBeenCalled()
   })
 
+  it('returns the quarantine hint custody.js gives when Quarantined transfers explain the failure', async () => {
+    const quarantineHint = 'The account has 2 quarantined transfers: release them with releaseQuarantinedTransfers.'
+    const dryRunIntent = vi.fn(async () => ({
+      success: false,
+      errors: ['CurrentlyNotEnoughFunds'],
+      estimate: { type: 'XRPL', fee: '12' },
+      quarantineHint,
+    }))
+
+    const output = await callTool(options({ xrpl: { dryRunIntent } }, 'read'), 'dryRunXrplIntent', {
+      account: ADDRESS,
+      operation: payment,
+    })
+
+    expect(output).toMatchObject({ success: false, errors: ['CurrentlyNotEnoughFunds'], quarantineHint })
+  })
+
   it('rejects an invalid operation with a field-level message, without calling Custody', async () => {
     const dryRunIntent = vi.fn()
 

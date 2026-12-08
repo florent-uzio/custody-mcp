@@ -57,6 +57,19 @@ describe('read tools for transfers and transactions', () => {
         { limit: 20, startingAfter: undefined, accountId: 'account-1' },
       )
     })
+
+    it('narrows the list to Quarantined transfers', async () => {
+      const transfers = vi.fn(async () => ({ count: 0, items: [] }))
+
+      await callTool(devServerOptions(fakeCustody({ transactions: { transfers } })), 'listTransfers', {
+        quarantined: true,
+      })
+
+      expect(transfers).toHaveBeenCalledWith(
+        { domainId: 'domain-1' },
+        { limit: 20, startingAfter: undefined, quarantined: true },
+      )
+    })
   })
   describe('getTransfer', () => {
     it('returns one transfer in full', async () => {

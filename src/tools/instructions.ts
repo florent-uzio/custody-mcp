@@ -13,13 +13,19 @@ export const CUSTODY_INSTRUCTIONS = `
 
     ## Proposing
     - Use proposeXrplIntent for XRPL transactions (Payment, TrustSet, MPToken, ConfidentialMPT and SponsorshipSet operations) and proposeIntent with a raw \`v0_*\` payload for other Intent types.
-    - Write tools (proposeXrplIntent, proposeIntent, signBatchSigner, proposeBatchIntent) need an Environment with the \`propose\` Access level, and must name their \`environment\`: they never use the default.
+    - Write tools (proposeXrplIntent, proposeIntent, signBatchSigner, proposeBatchIntent, releaseQuarantinedTransfers) need an Environment with the \`propose\` Access level, and must name their \`environment\`: they never use the default.
     - A holder's first \`ConfidentialMPTConvert\` must be a zero-amount one: it registers the holder's ElGamal key. A non-zero first convert may fail on chain with \`tecNO_PERMISSION\`, after costing a fee, and the Dry run does not catch it. MPT transfers a holder received are quarantined and must be released before a convert can spend them.
     - Both run a Dry run first and propose nothing if it fails. Use dryRunXrplIntent (XRPL transactions) or dryRunIntent (raw \`v0_*\` payloads) to check an Intent without proposing it.
     - Both return at once: approvers act later. Use waitForIntent to follow it; "still awaiting approval" is not an error.
     - To have another account pay the fee and/or reserve (XLS-68 Sponsorship), pass \`sponsorship\` to proposeXrplIntent or dryRunXrplIntent.
     - Never propose the same Intent again because a result looks incomplete: check it with getIntent first.
     - \`Executed\` means Custody accepted the order, not that it settled on the ledger.
+
+    ## Quarantined transfers
+    - Custody quarantines incoming transfers: their amount cannot be spent until released, and spending it fails the Dry run with \`CurrentlyNotEnoughFunds\` (dryRunXrplIntent then returns a \`quarantineHint\`). Find them with listTransfers and \`quarantined: true\`.
+    - releaseQuarantinedTransfers proposes a Release, which skips Custody's compliance review. Name the account by \`address\` (XRPL) or \`accountId\`, and the transfers by \`transferIds\` or \`all: true\` (optionally narrowed by \`asset\`).
+    - Before you call releaseQuarantinedTransfers, summarize what it releases (account, number of transfers, assets and amounts) and get an explicit "yes" from the user. Never release on your own initiative.
+    - Right after a receive, Custody may not have registered the transfer yet: \`proposed: false\` then means "not yet", not "nothing to release".
 
     ## Batch
     - A Batch (XLS-56, Batch v1.1) takes three steps. dryRunBatchIntent returns \`signers\`, one entry per account that must sign. signBatchSigner proposes the signing of one entry for an account on this Custody instance: pass the entry unchanged, once per signer, and follow its Intent with waitForIntent. getBatchSignature then returns that signer's \`batchSigner\`. proposeBatchIntent proposes the Batch with all the \`batchSigner\`s, and the same Batch input as the Dry run.
