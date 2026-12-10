@@ -1,5 +1,11 @@
 # @florent-uzio/custody-mcp
 
+## 0.8.0
+
+### Minor Changes
+
+- 3adc3a1: Every tool now carries MCP annotations, so clients can auto-allow reads and ask before a write: tools that need the `propose` or `approve` Access level (`proposeXrplIntent`, `proposeIntent`, `signBatchSigner`, `proposeBatchIntent`, `releaseQuarantinedTransfers`, `approveIntent`, `rejectIntent`) are destructive writes, every other Custody tool is a read-only open-world read, and `getMcpVersion` and `listEnvironments` are closed-world local reads. Mastra updated to `@mastra/core` 1.89 and `@mastra/mcp` 2.13.
+
 ## 0.7.0
 
 ### Minor Changes
