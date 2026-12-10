@@ -19,9 +19,11 @@ afterAll(async () => {
 it('installs from its tarball and starts with no other packages', async () => {
   // dist/ is removed first so the tarball holds whatever packing builds, not a stale local bundle.
   rmSync(path.join(root, 'dist'), { recursive: true, force: true })
-  const [{ filename }] = JSON.parse(
+  // npm 11 and earlier print an array of packed packages, npm 12 an object keyed by package name.
+  const packed = JSON.parse(
     execFileSync('npm', ['pack', '--json', '--pack-destination', work], { cwd: root, encoding: 'utf8' }),
-  ) as { filename: string }[]
+  ) as { filename: string }[] | Record<string, { filename: string }>
+  const { filename } = Array.isArray(packed) ? packed[0] : packed[packageJson.name]
   writeFileSync(path.join(work, 'package.json'), '{}')
   execFileSync('npm', ['install', '--offline', '--no-audit', '--no-fund', path.join(work, filename)], { cwd: work })
 
