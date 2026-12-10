@@ -1,5 +1,6 @@
 import { createTool, type ToolExecutionContext } from '@mastra/core/tools'
 import { z } from 'zod'
+import { CUSTODY_READ, CUSTODY_WRITE } from './annotations'
 import type { ConnectCustody, CustodyClient } from '../custody'
 import { createExplorerLinks, type ExplorerLinks } from './explorer-links'
 import { ACCESS_LEVELS, loadEnvironments, type AccessLevel, type Environment } from '../environments'
@@ -148,6 +149,8 @@ export const createCustodyToolFactory = (env: Record<string, string | undefined>
     return createTool({
       id: spec.id,
       description: spec.description,
+      // Every Access level above `read` acts in Custody, so clients confirm it.
+      mcp: { annotations: access === 'read' ? CUSTODY_READ : CUSTODY_WRITE },
       inputSchema: z.object({
         ...(access === 'read' ? environmentInput : writeEnvironmentInput),
         ...(spec.domain ? domainInput : {}),

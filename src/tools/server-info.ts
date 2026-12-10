@@ -2,6 +2,7 @@ import { createTool } from '@mastra/core/tools'
 import { z } from 'zod'
 import packageJson from '../../package.json'
 import { loadEnvironments } from '../environments'
+import { LOCAL_READ } from './annotations'
 import type { DefineCustodyTool } from './define'
 
 /** The tools about this server and its Environments, rather than about Custody data. */
@@ -13,6 +14,7 @@ export const createServerInfoTools = (
   getMcpVersion: createTool({
     id: 'getMcpVersion',
     description: 'Get the version of this Ripple Custody MCP server (the @florent-uzio/custody-mcp npm package).',
+    mcp: { annotations: LOCAL_READ },
     inputSchema: z.object({}),
     outputSchema: z.object({ name: z.string(), version: z.string() }),
     execute: async () => ({ name: packageJson.name, version: packageJson.version }),
@@ -30,6 +32,7 @@ export const createServerInfoTools = (
     id: 'listEnvironments',
     description:
       'List the Environments (Ripple Custody instances with your credentials) this server can use, with their Access level and which one is the default.',
+    mcp: { annotations: LOCAL_READ },
     inputSchema: z.object({}),
     // Read on every call, so a bad setting fails one tool call instead of stopping the server.
     execute: async () => {
